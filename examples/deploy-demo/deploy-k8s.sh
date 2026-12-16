@@ -34,6 +34,13 @@ CERT_MANAGER_VERSION="${CERT_MANAGER_VERSION:-v1.20.3}"
 
 BATCH_INTERNAL_GATEWAY_NAME="${BATCH_INTERNAL_GATEWAY_NAME:-batch-internal-gateway}"
 BATCH_INTERNAL_GATEWAY_NAMESPACE="${BATCH_INTERNAL_GATEWAY_NAMESPACE:-${GATEWAY_NAMESPACE}}"
+# Plain-Kubernetes demo: community Kuadrant's Authorino serves plaintext (no TLS
+# listener) and there is no odh-model-controller to reconcile an upstream-TLS
+# EnvoyFilter, so the Internal Gateway must not carry the Authorino TLS bootstrap
+# annotation. Do not just flip this to true if you enable Authorino TLS here: the
+# annotation is inert without that controller, so the kuadrant-auth-service
+# cluster needs a hand-written upstream-TLS patch instead.
+BATCH_INTERNAL_GATEWAY_AUTHORINO_TLS_BOOTSTRAP="false"
 GATEWAY_LOCAL_PORT="${GATEWAY_LOCAL_PORT:-8080}"
 
 LLMD_VERSION="${LLMD_VERSION:-v0.8.1}"
