@@ -361,6 +361,8 @@ metadata:
   namespace: openshift-ingress
   annotations:
     networking.istio.io/service-type: ClusterIP
+    security.opendatahub.io/authorino-tls-bootstrap: "true"
+    opendatahub.io/managed: "false"
 spec:
   gatewayClassName: openshift-default
   listeners:
@@ -386,6 +388,8 @@ oc wait --for=condition=Programmed --timeout=300s -n openshift-ingress gateway/b
 > **Key annotation**: `networking.istio.io/service-type: ClusterIP` forces the Gateway's Service to be ClusterIP instead of LoadBalancer, ensuring it is not externally accessible.
 
 > **HTTP only**: The Internal Gateway uses HTTP (port 80) with no TLS listener. Since traffic is cluster-internal (processor → Internal Gateway → InferencePool), TLS termination is not needed.
+
+> **Authorino TLS bootstrap**: MaaS enables TLS on Authorino by default (`scripts/deploy.sh` runs with `--enable-tls-backend` unless `--disable-tls-backend` is passed), so the `kuadrant-auth-service` Envoy cluster Kuadrant generates for each Gateway must be patched with an upstream TLS transport socket. Without that patch Envoy talks plaintext to Authorino's TLS port and every request through this Gateway fails with `500 Internal Server Error`, leaving batches stuck in `in_progress`. `odh-model-controller` reconciles that EnvoyFilter (`batch-internal-gateway-authn-ssl`, `priority: -1`) for any Gateway annotated with `security.opendatahub.io/authorino-tls-bootstrap: "true"`; the annotation above opts this Gateway in. `opendatahub.io/managed: "false"` keeps the controller from also creating a Gateway-level AuthPolicy — this Gateway's authorization is the `batch-llm-route` AuthPolicy below.
 
 > **Security**: The Internal Gateway uses the same `allowedRoutes` namespace selector (`llm-d.ai/gateway-route: "true"`) as the external Gateway.
 

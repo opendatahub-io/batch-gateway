@@ -28,6 +28,14 @@ LLM_NAMESPACE="${LLM_NAMESPACE:-llm}"
 GATEWAY_CLASS_NAME="${GATEWAY_CLASS_NAME:-openshift-default}"
 BATCH_INTERNAL_GATEWAY_NAME="${BATCH_INTERNAL_GATEWAY_NAME:-batch-internal-gateway}"
 BATCH_INTERNAL_GATEWAY_NAMESPACE="${BATCH_INTERNAL_GATEWAY_NAMESPACE:-${GATEWAY_NAMESPACE}}"
+# MaaS's scripts/deploy.sh enables Authorino TLS by default (--enable-tls-backend),
+# so the Internal Gateway needs odh-model-controller's Authorino upstream-TLS
+# EnvoyFilter (see create_batch_internal_gateway in common.sh); without it Envoy
+# calls Authorino's TLS port in plaintext and every batch inference request fails
+# with 500 while the async-processor retries forever. MaaS installs KServe, so the
+# controller is present. Set to false only if MaaS was installed with
+# --disable-tls-backend.
+BATCH_INTERNAL_GATEWAY_AUTHORINO_TLS_BOOTSTRAP="${BATCH_INTERNAL_GATEWAY_AUTHORINO_TLS_BOOTSTRAP:-true}"
 
 OPERATOR_TYPE="${OPERATOR_TYPE:-odh}"
 
