@@ -3,7 +3,6 @@
 # List of usernames who may use /lgtm
 reviewers:
   - aneeshkp
-  - acardace
   - wseaton
 
 # List of usernames who may use /approve
